@@ -1,0 +1,35 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/sos_button"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_centerInParent="true"
+        android:background="@drawable/btn_bg"
+        android:text="SOS"
+        android:textSize="30sp" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/guardian_mode_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/sos_button"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="48dp"
+        android:text="Guardian Mode"
+        android:textSize="18sp" />
+
+    <ImageView
+        android:id="@+id/guardian_status_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="16dp"
+        android:src="@drawable/ic_auto_awesome_24"
+        app:tint="@android:color/darker_gray" />
+
+</RelativeLayout>

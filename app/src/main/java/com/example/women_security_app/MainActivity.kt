@@ -1,95 +1,102 @@
 package com.example.women_security_app
 
-import android.app.Activity
+import android.Manifest
 import android.content.Intent
-import android.media.Image
-import androidx.appcompat.app.AppCompatActivity
+import android.content.pm.PackageManager
 import android.os.Bundle
-import android.preference.PreferenceManager
-import android.speech.RecognizerIntent
-import android.telephony.SmsManager
-import android.view.KeyEvent
-import android.widget.ImageView
-import android.widget.TextView
-import android.widget.Toast
-import androidx.annotation.Nullable
-import java.util.*
-
+import android.view.Menu
+import android.view.MenuItem
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.fragment.app.Fragment
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.ktx.Firebase
 
 class MainActivity : AppCompatActivity() {
 
-    var MY_PREFS_NAME = "MyPrefsFile"
+    private val LOCATION_PERMISSION_REQ_CODE = 1000
 
-    private val REQUEST_CODE_SPEECH_INPUT = 1
+    // Define fragments
+    private val homeFragment = HomeFragment()
+    private val dashboardFragment = DashboardFragment()
+    private val safeRouteFragment = SafeRouteFragment()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-
-        val i = Intent(applicationContext,takepicture::class.java)
-        val myi = Intent(applicationContext,shakedevice::class.java)
-
-        when(keyCode)
-        {
-            KeyEvent.KEYCODE_VOLUME_UP ->  record()
-            KeyEvent.KEYCODE_VOLUME_DOWN -> startActivity(i)
-            KeyEvent.KEYCODE_BACK -> startActivity(myi)
-        }
-        return true
-    }
-
-    private fun record() {
-
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        intent.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-        );
-        intent.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE,
-            Locale.getDefault()
-        );
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to text");
-
-        try {
-            startActivityForResult(intent, REQUEST_CODE_SPEECH_INPUT);
-        } catch (e: Exception) {
-            Toast.makeText(applicationContext, e.toString(), Toast.LENGTH_SHORT).show();
+        // Check for location permissions
+        if (isLocationPermissionGranted()) {
+            startShakeService()
+        } else {
+            requestLocationPermissions()
         }
 
+        val bottomNavigation: BottomNavigationView = findViewById(R.id.bottom_navigation)
+        replaceFragment(homeFragment)
+
+        bottomNavigation.setOnItemSelectedListener {
+            when (it.itemId) {
+                R.id.nav_home -> replaceFragment(homeFragment)
+                R.id.nav_dashboard -> replaceFragment(dashboardFragment)
+                R.id.nav_saferoute -> replaceFragment(safeRouteFragment)
+            }
+            true
+        }
     }
 
-    override fun onActivityResult(
-        requestCode: Int, resultCode: Int,
-        @Nullable data: Intent?
-    ) {
-//        val txt = findViewById<TextView>(R.id.tv_speech_to_text)
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_SPEECH_INPUT) {
-            if (resultCode == RESULT_OK && data != null) {
-                val result = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-//                txt.setText(Objects.requireNonNull(result)?.get(0))
-                val msg:String = Objects.requireNonNull(result)?.get(0).toString()
-                //Toast.makeText(applicationContext,Objects.requireNonNull(result)?.get(0).toString(),Toast.LENGTH_LONG).show()
-                val prefs = getSharedPreferences(MY_PREFS_NAME, MODE_PRIVATE)
-               val mail = prefs.getString("mail", "No name defined")
-                val number = prefs.getString("number", "")
-                val mymsg = prefs.getString("msg", "")
+    private fun isLocationPermissionGranted(): Boolean {
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
 
-//                Toast.makeText(applicationContext,value.toString(),Toast.LENGTH_LONG).show()
-                val se = send(applicationContext,mail.toString(),"audio",msg)
-                se.execute()
-                System.out.println(number)
-                val smsManager = SmsManager.getDefault() as SmsManager
-                smsManager.sendTextMessage(number,null,msg,null,null)
+    private fun requestLocationPermissions() {
+        ActivityCompat.requestPermissions(this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+            LOCATION_PERMISSION_REQ_CODE)
+    }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCATION_PERMISSION_REQ_CODE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startShakeService()
             }
         }
     }
+
+    private fun startShakeService() {
+        val serviceIntent = Intent(this, ShakeService::class.java)
+        startService(serviceIntent)
+    }
+
+    private fun replaceFragment(fragment: Fragment) {
+        val transaction = supportFragmentManager.beginTransaction()
+        transaction.replace(R.id.fragment_container, fragment)
+        transaction.commit()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        val inflater = menuInflater
+        inflater.inflate(R.menu.menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.profile -> {
+                startActivity(Intent(this, ProfileActivity::class.java))
+            }
+            R.id.emergency_contacts -> {
+                val intent = Intent(this, EmergencyContactsActivity::class.java)
+                startActivity(intent)
+            }
+            R.id.logout -> {
+                Firebase.auth.signOut()
+                startActivity(Intent(this, login::class.java))
+                finish()
+            }
+        }
+        return true
+    }
 }
-
-
-

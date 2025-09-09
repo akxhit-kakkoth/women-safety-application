@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "717218821265",
-    "project_id": "women-security-app-a37fc",
-    "storage_bucket": "women-security-app-a37fc.appspot.com"
+    "project_number": "177706632780",
+    "project_id": "mysafetyapp-8e2a8",
+    "storage_bucket": "mysafetyapp-8e2a8.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:717218821265:android:6899ce36eec4b9a982fb30",
+        "mobilesdk_app_id": "1:177706632780:android:11c9562c016013bddb96e9",
         "android_client_info": {
           "package_name": "com.example.women_security_app"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "717218821265-i77r6dd7m52go2i1sgr8ddm7ke8g83v2.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAIC9JlUlxo8-imKKgL_B6go80tcVsU4Gw"
+          "current_key": "AIzaSyBpTFzwpFlZ8bk6YAwgWerzfz0XJT2u4p0"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "717218821265-i77r6dd7m52go2i1sgr8ddm7ke8g83v2.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
