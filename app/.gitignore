@@ -1,2 +1,26 @@
 /build
 local.properties
+# Firebase and API keys
+google-services.json
+app/google-services.json
+app/src/main/res/values/strings.xml
+
+# Local configs
+local.properties
+*.env
+
+# Android / Gradle / Build
+*.iml
+.gradle
+/local.properties
+.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# IntelliJ
+.idea/*
+*.ipr
+*.iws
